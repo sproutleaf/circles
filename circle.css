@@ -1,24 +1,60 @@
 @font-face {
-    font-family: 'ia-writer-quattro';
-    src: url('assets/iAWriterQuattroS-Regular.woff2') format('woff2');
+    font-family: 'ABC Areal Semi Mono';
+    src: url('assets/ABCArealSemiMonoVariable.woff2') format('woff2');
+    font-weight: 400 700;
+    font-style: oblique 0deg 12deg;
 }
 
 body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    cursor: crosshair;
     background-size: cover;
+    background-position: center;
 }
 
-button {
-    font-family: 'ia-writer-quattro';
-    padding: 2px;
-    background-color: darkseagreen;
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle closest-side, transparent 58%, rgba(0, 0, 0, 0.55) 80%);
 }
 
 #words {
-    font-family: 'ia-writer-quattro';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: white;
-    max-width: 100vw;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+}
+
+#wheel {
+    transform-origin: 125px 125px;
+    transition: transform 1.2s ease-in-out;
+}
+
+#wheel text {
+    font-family: 'ABC Areal Semi Mono';
+    fill: white;
+    text-anchor: middle;
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+#wheel g {
+    opacity: 0;
+    transition: opacity 1.2s;
+}
+
+#wheel g.next {
+    opacity: 0.35;
+}
+
+#wheel g.read {
+    opacity: 0.65;
+}
+
+#wheel g.now,
+#wheel.whole g {
+    opacity: 1;
 }

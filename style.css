@@ -1,11 +1,30 @@
 @font-face {
-    font-family: 'ia-writer-quattro';
-    src: url('assets/iAWriterQuattroS-Regular.woff2') format('woff2');
+    font-family: 'ABC Areal Semi Mono';
+    src: url('assets/ABCArealSemiMonoVariable.woff2') format('woff2');
+    font-weight: 400 700;
+    font-style: oblique 0deg 12deg;
+}
+
+@font-face {
+    font-family: 'Nine Circles';
+    src: url('assets/NineCircles.woff2?v=2') format('woff2');
+}
+
+:root {
+    --snow: #f4f6f8;
+    --ink: #1c2126;
+    --slate: #5f6b7a;
+    --ice: rgba(110, 155, 200, 0.16);
+
+    --sheen: repeating-linear-gradient(115deg,
+            #55606e 0, #9ba8b6 70px, #ffffff 120px, #b4c0cc 150px, #55606e 260px);
 }
 
 body,
 html {
-    font-family: 'ia-writer-quattro';
+    color: var(--ink);
+    background-color: var(--snow);
+    font-family: 'ABC Areal Semi Mono', 'Nine Circles';
     height: 100%;
     margin: 0;
     overflow: hidden;
@@ -13,23 +32,66 @@ html {
 
 #letter {
     position: absolute;
-    max-width: 40vw;
+    max-width: 80vw;
     left: 10vw;
     padding-top: 10vh;
     padding-bottom: 5vh;
 }
 
+#first {
+    white-space: pre-line;
+}
+
 .p {
     border-radius: 50%;
-    background-color: aliceblue;
+    background-color: var(--ice);
     cursor: crosshair;
-    color: green;
+    color: var(--slate);
 }
 
 b {
-    color: seagreen;
+    font-weight: normal;
+    color: var(--slate);
+}
+
+.ring,
+.changed {
+    font-family: 'Nine Circles';
+    font-size: 12px;
+    line-height: 1;
 }
 
 .changed {
-    color: darkseagreen;
+    color: transparent;
+    background: var(--sheen) fixed;
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.gap {
+    display: inline-block;
+}
+
+#gather {
+    position: absolute;
+    right: 10vw;
+    bottom: calc(10vh + 1rem);
+    letter-spacing: 0.05em;
+}
+
+#menu {
+    position: absolute;
+    top: 50px;
+    left: calc(50% + 30px);
+    width: max-content;
+    letter-spacing: normal;
+}
+
+#gather > [aria-label] {
+    width: 180px;
+    height: 180px;
+}
+
+#gather.turned > [aria-label] {
+    transform: rotate(-70deg);
 }
