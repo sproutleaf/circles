@@ -8,67 +8,27 @@ function randomInt(min, max) { // min and max included
 
 function getLeft() {
     let windowW = window.screen.width;
-    return randomInt(windowW * 0.2, windowW * 0.8);
+    return (window.screen.availLeft || 0) + randomInt(windowW * 0.2, windowW * 0.8);
 }
 
 function getTop() {
     let windowH = window.screen.height;
-    return randomInt(windowH * 0.2, windowH * 0.6);
+    return (window.screen.availTop || 0) + randomInt(windowH * 0.2, windowH * 0.6);
 }
 
-let limit = 300;
-function getResizedDimensions(url) {
-    return new Promise((resolve, reject) => {
-        let img = new Image();
-        let resizedWidth, resizedHeight;
-        img.onload = () => {
-            let width = img.width;
-            let height = img.height;
-            rh = height > width ? limit : Math.ceil(limit / width * height);
-            rw = height > width ? Math.ceil(limit / height * width) : limit;
-            resolve({ width: rw, height: rh });
-        };
-        img.onerror = () => {
-            reject(new Error('Failed to load the image!'));
-        }
-        img.src = "assets/" + url;
-    });
+const POPUP = 250;
+function openCircle(i) {
+    window.open(`circle.html?n=${i}`, '_blank', `popup,location,status,scrollbars,resizable,alwaysRaised,width=${POPUP},height=${POPUP},top=${getTop()},left=${getLeft()}`);
 }
-
 
 /* -------------------------------------------------------------------------- */
 /*                               reveal artworks                              */
 /* -------------------------------------------------------------------------- */
 
-bg = [
-    "weather-project.jpeg",
-    "moon.jpeg",
-    "sky.jpeg",
-    "sun-at-noon.jpeg",
-    "sun.jpeg",
-    "sun-at-midnight.jpeg",
-    "touching-north.jpeg",
-    "night-train.jpeg",
-    "sand.jpeg"
-];
-
 clicks = 0;
 function reveal(i) {
-    try {
-        clicks++;
-        getResizedDimensions(bg[i]).then((dimensions) => {
-            // Opens pop up window
-            let l = getLeft();
-            let t = getTop();
-            i += 2;
-            window.open(`circle.html?=${i}`, '_blank', `popup,location,status,scrollbars,resizable,alwaysRaised,width=${dimensions.width},height=${dimensions.height},top=${t},left=${l},clicks=${clicks}`);
-        })
-            .catch((e) => {
-                console.error("Error: ", e);
-            })
-    } catch (e) {
-        console.error("error occurred, ", e);
-    }
+    clicks++;
+    openCircle(i + wheels.length);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -91,7 +51,7 @@ function addElements() {
     // Add word wheel
     let d = $('<div>', {
         id: 'gather',
-        text: 'SUN MOON SKY DAWN DUSK MIDNIGHT SNOW STONE SAND '
+        text: 'SUN MOON SKY DAWN DUSK MIDNIGHT'
     });
     $('body').append(d);
 
@@ -103,23 +63,9 @@ function addElements() {
         $("#menu").append(line);
     }
 
-    let l = randomInt($(window).width() * 0.1, $(window).width() * 0.8);
-    let t = randomInt($(window).height() * 0.1, $(window).height() * 0.6);
-    $('#gather').css({
-        'position': 'absolute',
-        'left': l + 'px',
-        'top': t + 'px'
-    });
-    let ml = l + 30;
-    let mt = t + 50;
-    $('#menu').css({
-        'color': 'green',
-        'background-color': 'white',
-        'position': 'absolute',
-        'left': ml + 'px',
-        'top': mt + 'px'
-    });
-    const circle = new CircleType(document.getElementById('gather'));
+    new CircleType(document.getElementById('gather')).radius(90).forceHeight(false);
+    $('#gather').addClass('turned');
+    $('#gather').append($('#menu'));
 }
 
 /* -------------------------------------------------------------------------- */
@@ -127,12 +73,17 @@ function addElements() {
 /* -------------------------------------------------------------------------- */
 
 function makeLetterBubbles() {
-    let text = $("#first").text();
-    let newText = '';
-    for (let i = 0; i < text.length; i++) {
-        newText += '<b>' + text[i] + '</b>';
-    }
-    $("#first").html(newText);
+    let word = 0;
+    let lines = $("#first").text().split('\n').map((line, l) => {
+        word++;
+        return [...line].map((char) => {
+            let ring = char === '\uE005' ? ' class="ring"' : '';
+            let html = `<b${ring} data-line="${l}" data-word="${word}">${char}</b>`;
+            if (char === ' ') word++;
+            return html;
+        }).join('');
+    });
+    $("#first").html(lines.join('\n'));
 }
 
 function endParagraph() {
@@ -150,30 +101,25 @@ let wheels = [
 ];
 
 let unfoldings = [
-    'and it immediately reminded me of the <span class="p" onclick="showWheel(1)">Wheel of Life</span> we saw at the Rubin;',
-    " both representing chance, destiny, seasons, and the laws of nature<span class='p' onclick='endParagraph()'>... ⚘</span></p>"
+    '\n\nand it immediately reminded me\nof the <span class="p" onclick="showWheel(1)">Wheel of Life</span> we saw at the Rubin;',
+    "\n\nboth representing chance, destiny, seasons,\nand the laws of nature<span class='p' onclick='endParagraph()'>... <span class='ring'>\uE005</span></span></p>"
 ];
 
 function showWheel(i) {
-    try {
-        getResizedDimensions(wheels[i]).then((dimensions) => {
-            // Opens pop up window
-            let l = getLeft();
-            let t = getTop();
-            window.open(`circle.html?=${i}`, '_blank', `popup,location,status,scrollbars,resizable,alwaysRaised,width=${dimensions.width},height=${dimensions.height},top=${t},left=${l}`);
-
-            // Appends text
-            $("#first").append(unfoldings[i]);
-        }).catch((e) => {
-            console.error("Error: ", e);
-        })
-    } catch (e) {
-        console.error("error occurred, ", e);
-    }
+    openCircle(i);
+    $("#first").append(unfoldings[i]);
 }
 
 let circles = [
-    '¤', '°', 'º', 'ο', 'ₒ', '∘', '⍉', '⍥', '◌', '◎', '☉', '☯'
+    ...Array(4).fill('\uE005'),
+    ...Array(3).fill('\uE001'),
+    ...Array(3).fill('\uE000'),
+    ...Array(3).fill('\uE003'),
+    ...Array(2).fill('\uE002'),
+    ...Array(2).fill('\uE004'),
+    '\uE006',
+    '\uE007',
+    '\uE008',
 ];
 
 function switchLetter() {
@@ -182,31 +128,190 @@ function switchLetter() {
 }
 
 /* -------------------------------------------------------------------------- */
+/*                                  drifting                                  */
+/* -------------------------------------------------------------------------- */
+
+const GUST = 75;
+const BREEZE = [9, 20];
+const SETTLE = 160;
+const WANDER = 0.22;
+const EDGE = 70;
+
+function between(min, max) {
+    return min + Math.random() * (max - min);
+}
+
+function makeWobble(shortest, longest) {
+    let waves = [1, 1.7].map((k) => ({ rate: 2 * Math.PI * k / between(shortest, longest), phase: between(0, 2 * Math.PI) }));
+    return (t) => (Math.sin(t * waves[0].rate + waves[0].phase) + Math.sin(t * waves[1].rate + waves[1].phase)) / 2;
+}
+
+function gustAt(x, y, text) {
+    let dx = Math.max(text.left - x, 0, x - text.right);
+    let dy = Math.max(text.top - y, 0, y - text.bottom);
+    let near = Math.max(0, 1 - Math.hypot(dx, dy) / SETTLE);
+    return near * near * (3 - 2 * near);
+}
+
+function makeDrifter(x, y, world) {
+    let tx, ty;
+    do {
+        tx = between(EDGE, world.width - EDGE);
+        ty = between(EDGE, world.height - EDGE);
+    } while (gustAt(tx, ty, world.text) > 0.5 && Math.random() < 0.95);
+    let heading = Math.atan2(ty - y, tx - x);
+    return {
+        x, y, heading, age: 0,
+        vx: Math.cos(heading) * GUST * 0.5,
+        vy: Math.sin(heading) * GUST * 0.5,
+        breeze: between(...BREEZE),
+        turn: makeWobble(14, 34),
+        lull: makeWobble(8, 20),
+        fade: makeWobble(12, 30),
+    };
+}
+
+function drift(c, dt, world) {
+    c.age += dt;
+    let gust = gustAt(c.x, c.y, world.text);
+
+    c.heading += c.turn(c.age) * WANDER * (1 - 0.7 * gust) * dt;
+
+    let edge = Math.min(c.x, c.y, world.width - c.x, world.height - c.y);
+    if (edge < EDGE) {
+        let home = Math.atan2(world.height / 2 - c.y, world.width / 2 - c.x) - c.heading;
+        home = Math.atan2(Math.sin(home), Math.cos(home));
+        c.heading += home * (1 - Math.max(edge, 0) / EDGE) * 1.2 * dt;
+    }
+
+    let breeze = c.breeze * (1 + 0.35 * c.lull(c.age));
+    let speed = breeze + (GUST - breeze) * gust;
+    let ease = 1 - Math.exp(-dt / 0.8);
+    c.vx += (Math.cos(c.heading) * speed - c.vx) * ease;
+    c.vy += (Math.sin(c.heading) * speed - c.vy) * ease;
+    c.x = Math.min(Math.max(c.x + c.vx * dt, 0), world.width);
+    c.y = Math.min(Math.max(c.y + c.vy * dt, 0), world.height);
+}
+
+let drifters = [];
+let lastFrame;
+
+function getWorld() {
+    return {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        text: document.getElementById('first').getBoundingClientRect(),
+    };
+}
+
+function release(el) {
+    let box = el.getBoundingClientRect();
+    let c = makeDrifter(box.left + box.width / 2, box.top + box.height / 2, getWorld());
+    c.el = el;
+    c.half = box.width / 2;
+    drifters.push(c);
+    if (drifters.length === 1) {
+        lastFrame = performance.now();
+        requestAnimationFrame(blow);
+    }
+}
+
+function blow(now) {
+    let dt = Math.min(Math.max((now - lastFrame) / 1000, 0), 0.1);
+    lastFrame = now;
+    let world = getWorld();
+    let origin = document.getElementById('letter').getBoundingClientRect();
+    for (const c of drifters) {
+        drift(c, dt, world);
+        c.el.style.left = c.x - c.half - origin.left + 'px';
+        c.el.style.top = c.y - c.half - origin.top + 'px';
+        c.el.style.opacity = 0.8 + 0.2 * c.fade(c.age);
+    }
+    requestAnimationFrame(blow);
+}
+
+/* -------------------------------------------------------------------------- */
 /*                               document ready                               */
 /* -------------------------------------------------------------------------- */
 
 $(document).ready(() => {
-    alert(" 🎐 please be sure to enable popup windows 🎐 ");
+    const REST = 150;
+    const LIFT_EVERY = 150;
+    const LOOSEN = 3;
+    const STILL = 3;
+    const LEAVE = 24;
 
-    $("#first").on('mouseenter', 'b', function () {
-        let $b = $(this);
-        if (!$b.hasClass('changed')) {
-            $b.addClass('changed');
-            $b.text(switchLetter());
-            $b.css('position', 'absolute');
-            roam($b, 10000);
-        }
+    let restTimer;
+    let anchor = null;
+    let held = null;
+    let started = new Set();
+
+    function distance(e) {
+        return Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y);
+    }
+
+    function letGo() {
+        if (held) held.held = false;
+        held = null;
+        anchor = null;
+        clearTimeout(restTimer);
+    }
+
+    $(document).on('mousemove', (e) => {
+        if (anchor && distance(e) <= (held ? LEAVE : STILL)) return;
+        letGo();
+        anchor = { x: e.clientX, y: e.clientY };
+        restTimer = setTimeout(rest, REST);
     });
+    $(document.documentElement).on('mouseleave', letGo);
 
-    function roam($e, duration) {
-        let w = $(window).width();
-        let h = $(window).height();
-        let x = Math.random() * (w - $e.width());
-        let y = Math.random() * (h - $e.height());
-        let opacity = Math.random();
+    function rest() {
+        let el = document.elementsFromPoint(anchor.x, anchor.y)
+            .find((el) => el.matches('#first b:not(.changed)') && el.textContent !== ' ');
+        if (!el) return;
 
-        $e.animate({ left: x, top: y, opacity: opacity }, duration, function () {
-            roam($e, duration + 500);
+        let words = new Map();
+        $(`#first b[data-line="${el.dataset.line}"]`).not('.changed').each((_, b) => {
+            let id = b.dataset.word;
+            if (Number(id) < Number(el.dataset.word) || started.has(id)) return;
+            if (b.textContent === ' ') return;
+            if (!words.has(id)) words.set(id, { id, letters: [] });
+            words.get(id).letters.push(b);
         });
+        held = { held: true, loose: [], waiting: [...words.values()] };
+        fray(held);
+    }
+
+    function fray(run) {
+        if (run.held) {
+            while (run.loose.length < LOOSEN && run.waiting.length) run.loose.push(run.waiting.shift());
+        } else {
+            run.loose = run.loose.filter((word) => started.has(word.id));
+        }
+        if (!run.loose.length) {
+            if (held === run) held = null;
+            return;
+        }
+
+        let word = run.loose[Math.floor(Math.random() ** 1.5 * run.loose.length)];
+        let [letter] = word.letters.splice(randomInt(0, word.letters.length - 1), 1);
+        started.add(word.id);
+        lift(letter);
+        if (!word.letters.length) run.loose.splice(run.loose.indexOf(word), 1);
+
+        let pause = Math.min(-Math.log(1 - Math.random()), 5) * LIFT_EVERY;
+        setTimeout(() => fray(run), pause);
+    }
+
+    function lift(el) {
+        let $b = $(el);
+        let { width, height } = el.getBoundingClientRect();
+        let left = el.offsetLeft;
+        let top = el.offsetTop;
+
+        $b.after($('<span class="gap">').css('width', width));
+        $b.addClass('changed').text(switchLetter()).css('position', 'absolute');
+        $b.css({ left: left + (width - el.offsetWidth) / 2, top: top + (height - el.offsetHeight) / 2 });
+        release(el);
     }
 })
